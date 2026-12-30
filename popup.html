@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EcoAI — Low-Impact Search</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body data-state="active">
+    <main class="shell">
+      <header class="header">
+        <div class="brand">
+          <img
+            id="brand-icon"
+            class="brand-icon"
+            src="icons/leaf-active.svg"
+            alt=""
+            width="28"
+            height="28"
+          />
+          <div class="brand-text">
+            <h1 class="brand-title">EcoAI</h1>
+            <p class="brand-subtitle">Low-impact Google Search</p>
+          </div>
+        </div>
+        <span id="status-badge" class="status-badge" role="status" aria-live="polite">
+          Active
+        </span>
+      </header>
+
+      <section class="status-card" aria-live="polite">
+        <div class="status-mark" aria-hidden="true">
+          <svg
+            id="status-leaf"
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 21V11" />
+            <path d="M12 13C12 8.5 15.5 5 20 5c0 4.5-3.5 8-8 8Z" />
+            <path d="M12 15C12 11 8.8 8 4.8 8 4.8 12 8 15 12 15Z" />
+          </svg>
+        </div>
+        <div class="status-copy">
+          <p id="status-message" class="status-message">
+            Eco Mode Active — Searching cleanly without unnecessary AI compute.
+          </p>
+          <button
+            id="restore-tab-btn"
+            class="restore-link"
+            type="button"
+            hidden
+          >
+            Return this tab to Low-Impact
+          </button>
+        </div>
+      </section>
+
+      <section class="controls" aria-label="Search preferences">
+        <label class="control-card" for="toggle-low-impact">
+          <div class="control-text">
+            <span class="control-title">Low-Impact Search</span>
+            <span class="control-desc">Blocks unnecessary AI Overviews via Web mode</span>
+          </div>
+          <span class="switch">
+            <input
+              id="toggle-low-impact"
+              type="checkbox"
+              role="switch"
+              checked
+            />
+            <span class="switch-track" aria-hidden="true">
+              <span class="switch-thumb"></span>
+            </span>
+          </span>
+        </label>
+
+        <label class="control-card" for="toggle-hide-prompts">
+          <div class="control-text">
+            <span class="control-title">Hide "AI Mode" prompts</span>
+            <span class="control-desc">Hides AI Mode tab &amp; search bar nudges</span>
+          </div>
+          <span class="switch">
+            <input
+              id="toggle-hide-prompts"
+              type="checkbox"
+              role="switch"
+              checked
+            />
+            <span class="switch-track" aria-hidden="true">
+              <span class="switch-thumb"></span>
+            </span>
+          </span>
+        </label>
+      </section>
+
+      <footer class="footer">
+        <span class="footer-note">Local only · Zero tracking · Zero bloat</span>
+      </footer>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

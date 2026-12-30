@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="EcoAI Active Leaf Icon">
+  <defs>
+    <linearGradient id="ecoBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B824E"/>
+      <stop offset="100%" stop-color="#245A33"/>
+    </linearGradient>
+    <linearGradient id="leafFill" x1="15%" y1="85%" x2="85%" y2="15%">
+      <stop offset="0%" stop-color="#F2F6EE"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <clipPath id="leafClip">
+      <path d="M35 88 C32 54, 58 29, 95 31 C96 68, 72 93, 39 91 C37 91, 35 90, 35 88 Z"/>
+    </clipPath>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="url(#ecoBg)"/>
+  <path d="M35 88 C32 54, 58 29, 95 31 C96 68, 72 93, 39 91 C37 91, 35 90, 35 88 Z" fill="url(#leafFill)"/>
+  <g clip-path="url(#leafClip)" fill="none" stroke="#2E6F40" stroke-linecap="round">
+    <path d="M34 91 C48 76, 64 60, 82 44" stroke-width="4.4"/>
+    <path d="M54 70 C54 58, 57 50, 64 44" stroke-width="3" opacity="0.9"/>
+    <path d="M56 68 C65 69, 74 67, 81 61" stroke-width="3" opacity="0.9"/>
+  </g>
+</svg>
