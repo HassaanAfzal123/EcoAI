@@ -148,26 +148,96 @@
     }
   }
 
+  function detectLeftSidebarRightEdge() {
+    let maxRight = 0;
+    const candidates = document.querySelectorAll("aside, nav, header, div");
+    const limit = Math.min(candidates.length, 400);
+
+    for (let i = 0; i < limit; i++) {
+      const el = candidates[i];
+      if (el.id === PILL_WRAP_ID || el.closest(`#${PILL_WRAP_ID}`)) continue;
+      const style = window.getComputedStyle(el);
+      if (style.position !== "fixed" && style.position !== "sticky") continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.left > 4 || rect.width < 36 || rect.width > 140 || rect.height < 200) continue;
+      if (rect.right > maxRight) {
+        maxRight = rect.right;
+      }
+    }
+
+    return maxRight;
+  }
+
+  function measureContentLeftEdge() {
+    const anchors = [
+      document.querySelector('[role="navigation"] [aria-current="page"]'),
+      document.querySelector('[role="navigation"] [aria-selected="true"]'),
+      document.querySelector('[role="tablist"] [aria-selected="true"]'),
+      document.getElementById("center_col"),
+      document.getElementById("rso"),
+      document.querySelector('#top_nav [role="navigation"] a, #hdtb [role="navigation"] a')
+    ];
+
+    let anchorLeft = null;
+    for (const el of anchors) {
+      if (!el) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.left >= 0) {
+        anchorLeft = rect.left;
+        break;
+      }
+    }
+
+    const sidebarRight = detectLeftSidebarRightEdge();
+    const minSafeLeft = sidebarRight > 0 ? sidebarRight + 16 : 16;
+
+    if (anchorLeft === null) {
+      return minSafeLeft;
+    }
+
+    return Math.max(anchorLeft, minSafeLeft);
+  }
+
+  function syncPillAlignment(wrap) {
+    if (!wrap || wrap.dataset.placement === "center_col") return;
+    const wrapRect = wrap.getBoundingClientRect();
+    const targetLeft = measureContentLeftEdge();
+    const localOffset = Math.max(16, Math.round(targetLeft - wrapRect.left));
+    wrap.style.setProperty("--ecoai-offset-left", `${localOffset}px`);
+  }
+
   function findPillMountTarget() {
-    // Prefer Google's sub-bar right below the search tabs, keeping layout calm and predictable.
-    const appbar = document.getElementById("appbar");
-    if (appbar && appbar.offsetParent !== null) {
-      return { parent: appbar, placement: "appbar", position: "prepend" };
+    // 1. Place cleanly between the tab bar and #rcnt when #rcnt's parent flows vertically.
+    //    Keeps the pill above full-width AI Overview blocks and avoids clipping inside #appbar.
+    const rcnt = document.getElementById("rcnt");
+    if (rcnt && rcnt.parentElement) {
+      const parentStyle = window.getComputedStyle(rcnt.parentElement);
+      const isVerticalFlow =
+        parentStyle.display === "block" ||
+        parentStyle.display === "flow-root" ||
+        (parentStyle.display === "flex" && parentStyle.flexDirection.startsWith("column"));
+
+      if (isVerticalFlow) {
+        return { parent: rcnt, placement: "before_rcnt", position: "before" };
+      }
     }
 
-    const topNav = document.getElementById("top_nav");
-    if (topNav && topNav.parentElement) {
-      return { parent: topNav, placement: "top_nav", position: "after" };
-    }
-
+    // 2. Fallback inside #center_col (natively flush with search results & clear of the left rail).
     const centerCol = document.getElementById("center_col");
     if (centerCol) {
       return { parent: centerCol, placement: "center_col", position: "prepend" };
     }
 
-    const rcnt = document.getElementById("rcnt");
-    if (rcnt) {
-      return { parent: rcnt, placement: "rcnt", position: "prepend" };
+    // 3. Fallback directly after #top_nav.
+    const topNav = document.getElementById("top_nav");
+    if (topNav && topNav.parentElement) {
+      return { parent: topNav, placement: "top_nav", position: "after" };
+    }
+
+    // 4. Last resort inside #appbar (still dynamically offset past the left rail).
+    const appbar = document.getElementById("appbar");
+    if (appbar && appbar.offsetParent !== null) {
+      return { parent: appbar, placement: "appbar", position: "prepend" };
     }
 
     return null;
@@ -193,6 +263,7 @@
 
     if (existingWrap && existingWrap.dataset.state === state) {
       existingWrap.dataset.theme = theme;
+      syncPillAlignment(existingWrap);
       return;
     }
 
@@ -215,42 +286,55 @@
     pill.setAttribute("role", "status");
     pill.setAttribute("aria-live", "polite");
 
+    const meta = document.createElement("span");
+    meta.className = "ecoai-pill-meta";
+
     const icon = document.createElement("span");
     icon.className = "ecoai-pill-icon";
     icon.appendChild(createSvgIcon(state === "bypassed" ? "compass" : "leaf"));
 
     const label = document.createElement("span");
     label.className = "ecoai-pill-label";
-    label.textContent =
-      state === "bypassed" ? "Full Search (temporary)" : "Low-Impact Search";
+    label.textContent = state === "bypassed" ? "Full Search" : "Low-Impact";
 
-    const sep = document.createElement("span");
-    sep.className = "ecoai-pill-sep";
-    sep.setAttribute("aria-hidden", "true");
-    sep.textContent = "·";
+    meta.appendChild(icon);
+    meta.appendChild(label);
+
+    if (state === "bypassed") {
+      const sub = document.createElement("span");
+      sub.className = "ecoai-pill-sub";
+      sub.textContent = "temporary";
+      meta.appendChild(sub);
+    }
 
     const action = document.createElement("button");
     action.type = "button";
     action.className = "ecoai-pill-action";
+    action.title =
+      state === "bypassed"
+        ? "Return to classic Web search without AI Overviews"
+        : "Temporarily enable AI Overviews, Maps, Weather, and Calculator for this query";
     action.textContent =
       state === "bypassed"
         ? "Return to Low-Impact"
-        : "Need AI or Maps? Switch to Full Search";
+        : "Need AI or Maps? Full Search";
     action.addEventListener("click", () => {
       navigateWithSearchMode(state === "bypassed" ? "eco" : "bypass");
     });
 
-    pill.appendChild(icon);
-    pill.appendChild(label);
-    pill.appendChild(sep);
+    pill.appendChild(meta);
     pill.appendChild(action);
     wrap.appendChild(pill);
 
-    if (target.position === "after") {
+    if (target.position === "before") {
+      target.parent.insertAdjacentElement("beforebegin", wrap);
+    } else if (target.position === "after") {
       target.parent.insertAdjacentElement("afterend", wrap);
     } else {
       target.parent.prepend(wrap);
     }
+
+    syncPillAlignment(wrap);
   }
 
   function isSafeToHideContainer(el) {
@@ -490,4 +574,13 @@
       runCleanup();
     }, { once: true });
   }
+
+  window.addEventListener("load", () => {
+    const wrap = document.getElementById(PILL_WRAP_ID);
+    if (wrap) syncPillAlignment(wrap);
+  }, { once: true });
+
+  window.addEventListener("resize", () => {
+    scheduleScan();
+  }, { passive: true });
 })();

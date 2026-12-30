@@ -35,51 +35,65 @@ html[data-eco-ai-active="true"] [aria-label="AI Overview"] {
  * -------------------------------------------------------------------------- */
 
 #ecoai-search-pill-wrap {
+  position: relative;
   display: block;
   width: 100%;
   box-sizing: border-box;
-  margin: 6px 0 8px;
-  padding: 0;
+  margin: 0;
+  padding: 12px 16px 6px var(--ecoai-offset-left, 16px);
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  line-height: 1.3;
-  z-index: 10;
+  line-height: 1.25;
+  z-index: 2;
+  clear: both;
+}
+
+#ecoai-search-pill-wrap[data-placement="center_col"] {
+  padding: 4px 0 12px 0;
 }
 
 #ecoai-search-pill-wrap[data-placement="appbar"] {
-  padding-left: 16px;
-  padding-right: 16px;
-  margin: 4px 0 6px;
+  padding-top: 10px;
+  padding-bottom: 8px;
 }
 
 #ecoai-search-pill {
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-wrap: nowrap;
+  gap: 10px;
   max-width: 100%;
-  padding: 5px 10px 5px 10px;
+  box-sizing: border-box;
+  padding: 4px 5px 4px 12px;
   border-radius: 999px;
-  border: 1px solid #d5e2d6;
+  border: 1px solid #d4e2d5;
   background-color: #f3f7f2;
   color: #1f2923;
   font-size: 12px;
   letter-spacing: -0.005em;
-  box-shadow: 0 1px 2px rgba(31, 41, 35, 0.04);
+  box-shadow: 0 1px 2px rgba(31, 41, 35, 0.05);
   transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 
 #ecoai-search-pill[data-state="bypassed"] {
-  border-color: #ecd4b9;
+  border-color: #ecd4b7;
   background-color: #fdf6ee;
-  color: #5a3813;
+  color: #5e3912;
+}
+
+.ecoai-pill-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  white-space: nowrap;
 }
 
 .ecoai-pill-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   flex-shrink: 0;
   color: #2e6f40;
 }
@@ -98,53 +112,58 @@ html[data-eco-ai-active="true"] [aria-label="AI Overview"] {
   color: #b46519;
 }
 
-.ecoai-pill-sep {
-  color: #98a99b;
-  font-weight: 400;
-  user-select: none;
+.ecoai-pill-sub {
+  font-weight: 450;
+  font-size: 11.5px;
+  color: #5c6e60;
+  white-space: nowrap;
 }
 
-#ecoai-search-pill[data-state="bypassed"] .ecoai-pill-sep {
-  color: #cfa981;
+#ecoai-search-pill[data-state="bypassed"] .ecoai-pill-sub {
+  color: #8f6336;
 }
 
 .ecoai-pill-action {
   appearance: none;
-  border: 0;
-  background: transparent;
-  padding: 2px 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid rgba(46, 111, 64, 0.22);
+  background-color: #ffffff;
+  padding: 4px 11px;
   margin: 0;
   border-radius: 999px;
   font: inherit;
-  font-weight: 500;
+  font-size: 11.5px;
+  font-weight: 600;
   color: #1f2923;
-  text-decoration: underline;
-  text-decoration-color: rgba(46, 111, 64, 0.35);
-  text-underline-offset: 2px;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease;
+  box-shadow: 0 1px 1px rgba(31, 41, 35, 0.04);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .ecoai-pill-action:hover {
-  background-color: rgba(46, 111, 64, 0.1);
-  color: #1e4f2c;
-  text-decoration-color: rgba(46, 111, 64, 0.7);
+  background-color: #e9f2e7;
+  border-color: rgba(46, 111, 64, 0.4);
+  color: #1d4e2b;
 }
 
 .ecoai-pill-action:focus-visible {
   outline: 2px solid #4a8b5c;
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 #ecoai-search-pill[data-state="bypassed"] .ecoai-pill-action {
-  color: #5a3813;
-  text-decoration-color: rgba(217, 130, 43, 0.45);
+  border-color: rgba(217, 130, 43, 0.28);
+  background-color: #ffffff;
+  color: #5e3912;
 }
 
 #ecoai-search-pill[data-state="bypassed"] .ecoai-pill-action:hover {
-  background-color: rgba(217, 130, 43, 0.14);
-  color: #3f260c;
-  text-decoration-color: rgba(217, 130, 43, 0.85);
+  background-color: #f9ecdb;
+  border-color: rgba(217, 130, 43, 0.48);
+  color: #3f2409;
 }
 
 #ecoai-search-pill[data-state="bypassed"] .ecoai-pill-action:focus-visible {
@@ -153,52 +172,71 @@ html[data-eco-ai-active="true"] [aria-label="AI Overview"] {
 
 /* Dark theme adaptation (detected from Google's actual page background) */
 #ecoai-search-pill-wrap[data-theme="dark"] #ecoai-search-pill {
-  background-color: #1e2a22;
-  border-color: #334a39;
-  color: #e4ece5;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  background-color: rgba(46, 111, 64, 0.14);
+  border-color: rgba(140, 201, 155, 0.28);
+  color: #e6efe7;
+  box-shadow: none;
 }
 
 #ecoai-search-pill-wrap[data-theme="dark"] .ecoai-pill-icon,
 #ecoai-search-pill-wrap[data-theme="dark"] .ecoai-pill-label {
-  color: #8cc99b;
+  color: #8fd0a0;
 }
 
-#ecoai-search-pill-wrap[data-theme="dark"] .ecoai-pill-sep {
-  color: #55705c;
+#ecoai-search-pill-wrap[data-theme="dark"] .ecoai-pill-sub {
+  color: #a9bdb0;
 }
 
 #ecoai-search-pill-wrap[data-theme="dark"] .ecoai-pill-action {
-  color: #e4ece5;
-  text-decoration-color: rgba(140, 201, 155, 0.4);
+  background-color: rgba(140, 201, 155, 0.14);
+  border-color: rgba(140, 201, 155, 0.28);
+  color: #ecf5ed;
+  box-shadow: none;
 }
 
 #ecoai-search-pill-wrap[data-theme="dark"] .ecoai-pill-action:hover {
-  background-color: rgba(140, 201, 155, 0.15);
-  color: #f4faf5;
+  background-color: rgba(140, 201, 155, 0.24);
+  border-color: rgba(140, 201, 155, 0.45);
+  color: #ffffff;
 }
 
 #ecoai-search-pill-wrap[data-theme="dark"] #ecoai-search-pill[data-state="bypassed"] {
-  background-color: #2c2217;
-  border-color: #5c4022;
-  color: #f2e0cc;
+  background-color: rgba(217, 130, 43, 0.12);
+  border-color: rgba(239, 181, 114, 0.28);
+  color: #f4e4d3;
 }
 
 #ecoai-search-pill-wrap[data-theme="dark"] #ecoai-search-pill[data-state="bypassed"] .ecoai-pill-icon,
 #ecoai-search-pill-wrap[data-theme="dark"] #ecoai-search-pill[data-state="bypassed"] .ecoai-pill-label {
-  color: #efb572;
+  color: #f0b978;
 }
 
-#ecoai-search-pill-wrap[data-theme="dark"] #ecoai-search-pill[data-state="bypassed"] .ecoai-pill-sep {
-  color: #88653f;
+#ecoai-search-pill-wrap[data-theme="dark"] #ecoai-search-pill[data-state="bypassed"] .ecoai-pill-sub {
+  color: #c9a985;
 }
 
 #ecoai-search-pill-wrap[data-theme="dark"] #ecoai-search-pill[data-state="bypassed"] .ecoai-pill-action {
-  color: #f5e6d6;
-  text-decoration-color: rgba(239, 181, 114, 0.45);
+  background-color: rgba(217, 130, 43, 0.2);
+  border-color: rgba(239, 181, 114, 0.34);
+  color: #faeee2;
 }
 
 #ecoai-search-pill-wrap[data-theme="dark"] #ecoai-search-pill[data-state="bypassed"] .ecoai-pill-action:hover {
-  background-color: rgba(239, 181, 114, 0.16);
-  color: #fff6ec;
+  background-color: rgba(217, 130, 43, 0.32);
+  border-color: rgba(239, 181, 114, 0.55);
+  color: #ffffff;
+}
+
+/* Narrow viewports: allow graceful wrapping inside the capsule */
+@media (max-width: 640px) {
+  #ecoai-search-pill {
+    flex-wrap: wrap;
+    border-radius: 14px;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .ecoai-pill-action {
+    width: auto;
+  }
 }
