@@ -19,9 +19,9 @@ const RULE_IDS = {
   ALLOW_LUCKY: 5
 };
 
-// Dynamic smart-bypass rules occupy IDs 100..139 so they never collide with static IDs.
+// Dynamic smart-bypass rules occupy IDs 100..179 (3 built-in + up to 60 keywords).
 const AUTO_BYPASS_RULE_START = 100;
-const AUTO_BYPASS_RULE_MAX = 40;
+const AUTO_BYPASS_RULE_MAX = 80;
 
 const ACTIVE_ICONS = {
   16: "icons/icon-active-16.png",
@@ -161,6 +161,30 @@ async function updateToolbarState(lowImpactMode) {
   ]);
 }
 
+async function filterSupportedRules(rules) {
+  const isRegexSupported = chrome.declarativeNetRequest.isRegexSupported;
+  if (typeof isRegexSupported !== "function") return rules;
+
+  const checks = await Promise.all(
+    rules.map(async (rule) => {
+      if (rule.id < AUTO_BYPASS_RULE_START || !rule.condition.regexFilter) {
+        return rule;
+      }
+      const res = await isRegexSupported({
+        regex: rule.condition.regexFilter,
+        isCaseSensitive: Boolean(rule.condition.isUrlFilterCaseSensitive)
+      });
+      if (!res.isSupported) {
+        console.warn(`[EcoAI] Skipping unsupported auto-bypass rule ${rule.id}:`, res.reason);
+        return null;
+      }
+      return rule;
+    })
+  );
+
+  return checks.filter(Boolean);
+}
+
 function syncExtensionState(settingsOverride) {
   syncQueue = syncQueue
     .catch(() => {})
@@ -171,9 +195,10 @@ function syncExtensionState(settingsOverride) {
       const requestDomains = getGoogleDomains();
       const existingRules = await chrome.declarativeNetRequest.getDynamicRules();
       const removeRuleIds = existingRules.map((rule) => rule.id);
-      const addRules = settings.lowImpactMode
+      const candidateRules = settings.lowImpactMode
         ? buildDnrRules(requestDomains, settings)
         : [];
+      const addRules = await filterSupportedRules(candidateRules);
 
       await chrome.declarativeNetRequest.updateDynamicRules({
         removeRuleIds,

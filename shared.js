@@ -153,32 +153,15 @@
     const regexes = BUILTIN_UTILITY_DNR_SUFFIXES.map((suffix) => `${Q_PARAM_PREFIX}${suffix}`);
     const list = normalizeKeywords(keywords);
 
-    if (list.length === 0) return regexes;
-
-    // Chunk keyword patterns so each RE2 regex stays compact and well below Chrome's 2KB limit.
-    const maxChunkLength = 420;
-    let chunk = [];
-    let chunkLen = 0;
-
-    const flush = () => {
-      if (chunk.length === 0) return;
-      regexes.push(
-        `${Q_PARAM_PREFIX}([^&#]*(\\+|%20))?(${chunk.join("|")})(\\+|%20|&|#|$)`
-      );
-      chunk = [];
-      chunkLen = 0;
-    };
-
+    // Emit one compact regex rule per keyword so RE2 compiled memory stays far
+    // below Chrome's 2KB per-rule limit (Chrome allows up to 1,000 dynamic regex rules).
     for (const kw of list) {
       const encoded = encodeKeywordForUrlRegex(kw);
-      if (chunk.length > 0 && chunkLen + encoded.length + 1 > maxChunkLength) {
-        flush();
-      }
-      chunk.push(encoded);
-      chunkLen += encoded.length + 1;
+      regexes.push(
+        `${Q_PARAM_PREFIX}([^&#]*(\\+|%20))?${encoded}(\\+|%20|&|#|$)`
+      );
     }
 
-    flush();
     return regexes;
   }
 
