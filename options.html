@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EcoAI Settings — Low-Impact Google Search</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <div class="brand">
+          <img
+            src="icons/leaf-active.svg"
+            alt=""
+            width="40"
+            height="40"
+            class="brand-icon"
+          />
+          <div>
+            <h1 class="title">EcoAI Settings</h1>
+            <p class="subtitle">Quiet, local-only preferences. Every change saves automatically.</p>
+          </div>
+        </div>
+        <span id="save-toast" class="save-toast" role="status" aria-live="polite">Saved</span>
+      </header>
+
+      <section class="section">
+        <h2 class="section-title">Search Experience</h2>
+        <div class="card-group">
+          <label class="row" for="opt-low-impact">
+            <div class="row-text">
+              <span class="row-title">Low-Impact Search</span>
+              <span class="row-desc">Appends <code>udm=14</code> before requests hit Google so AI Overviews never run.</span>
+            </div>
+            <span class="switch">
+              <input id="opt-low-impact" type="checkbox" role="switch" />
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+            </span>
+          </label>
+
+          <label class="row" for="opt-hide-prompts">
+            <div class="row-text">
+              <span class="row-title">Hide "AI Mode" prompts</span>
+              <span class="row-desc">Tucks away the AI Mode tab, links, and search bar nudges.</span>
+            </div>
+            <span class="switch">
+              <input id="opt-hide-prompts" type="checkbox" role="switch" />
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+            </span>
+          </label>
+
+          <label class="row" for="opt-show-pill">
+            <div class="row-text">
+              <span class="row-title">Show quick-switch pill on Google Search</span>
+              <span class="row-desc">Keep the subtle pill visible below search tabs for one-click Full Search. Turn off for an even quieter page.</span>
+            </div>
+            <span class="switch">
+              <input id="opt-show-pill" type="checkbox" role="switch" />
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">Smart Utility Exceptions</h2>
+        <div class="card-group">
+          <label class="row" for="opt-smart-bypass">
+            <div class="row-text">
+              <span class="row-title">Auto-allow Google widgets</span>
+              <span class="row-desc">Automatically keeps Full Search for weather, calculator, timers, unit conversions (e.g. <code>50 usd to pkr</code>), and <code>time in ...</code> queries.</span>
+            </div>
+            <span class="switch">
+              <input id="opt-smart-bypass" type="checkbox" role="switch" />
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+            </span>
+          </label>
+
+          <div id="keywords-panel" class="keywords-panel">
+            <div class="keywords-header">
+              <span class="keywords-label">Utility keywords (local only)</span>
+              <button id="reset-keywords-btn" class="text-btn" type="button">Reset defaults</button>
+            </div>
+            <div id="keyword-list" class="keyword-list" aria-label="Auto-bypass keywords"></div>
+            <form id="add-keyword-form" class="add-keyword-form">
+              <input
+                id="add-keyword-input"
+                type="text"
+                maxlength="40"
+                placeholder="Add a phrase (e.g. prayer times, cricket score)"
+                autocomplete="off"
+              />
+              <button type="submit" class="btn-secondary">Add</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">Shortcut &amp; Quiet Stats</h2>
+        <div class="card-group">
+          <div class="row row-static">
+            <div class="row-text">
+              <span class="row-title">Keyboard shortcut</span>
+              <span class="row-desc">Toggle Low-Impact Search on the fly without opening the popup.</span>
+            </div>
+            <div class="shortcut-actions">
+              <kbd id="shortcut-badge" class="kbd">Alt+Shift+E</kbd>
+              <button id="customize-shortcut-btn" class="text-btn" type="button">Change</button>
+            </div>
+          </div>
+
+          <label class="row" for="opt-show-count">
+            <div class="row-text">
+              <span class="row-title">Show quiet local search count in popup</span>
+              <span class="row-desc">Optional, honest count of searches kept AI-free on this device. No carbon guesses or tracking.</span>
+            </div>
+            <span class="switch">
+              <input id="opt-show-count" type="checkbox" role="switch" />
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+            </span>
+          </label>
+
+          <div class="row row-static count-row">
+            <span id="local-count-text" class="row-desc">0 searches kept AI-free on this device.</span>
+            <button id="reset-count-btn" class="text-btn" type="button">Reset count</button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span class="footer-privacy">Zero analytics · Zero external requests · Runs entirely on your device</span>
+        <nav class="footer-links" aria-label="Resources">
+          <a id="link-welcome" href="welcome.html">Welcome guide</a>
+          <a id="link-privacy" href="https://github.com/HassaanAfzal123/EcoAI/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacy</a>
+          <a id="link-report" href="https://github.com/HassaanAfzal123/EcoAI/issues/new" target="_blank" rel="noopener noreferrer">Report missed AI prompt</a>
+          <a id="link-repo" href="https://github.com/HassaanAfzal123/EcoAI" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+      </footer>
+    </main>
+
+    <script src="shared.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

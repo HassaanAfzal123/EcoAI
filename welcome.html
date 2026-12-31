@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Welcome to EcoAI — Low-Impact Google Search</title>
+    <link rel="stylesheet" href="welcome.css" />
+  </head>
+  <body>
+    <main class="canvas">
+      <section class="card">
+        <div class="hero">
+          <img
+            src="icons/leaf-active.svg"
+            alt="EcoAI leaf logo"
+            width="52"
+            height="52"
+            class="hero-icon"
+          />
+          <span class="eyebrow">EcoAI is active</span>
+          <h1 class="headline">Search calmly, without unnecessary AI compute.</h1>
+          <p class="lead">
+            You don't need a power-hungry data center just to find a login page.
+            EcoAI quietly routes standard Google searches to classic Web results
+            (<code>udm=14</code>) before AI Overviews even fire.
+          </p>
+        </div>
+
+        <div class="features">
+          <div class="feature">
+            <span class="dot dot-eco" aria-hidden="true"></span>
+            <div>
+              <h2 class="feature-title">Smart widget exceptions</h2>
+              <p class="feature-desc">
+                Weather, calculator, timers, unit conversions, and
+                <code>time in ...</code> queries automatically stay in Full Search.
+              </p>
+            </div>
+          </div>
+
+          <div class="feature">
+            <span class="dot dot-amber" aria-hidden="true"></span>
+            <div>
+              <h2 class="feature-title">One-click escape hatch</h2>
+              <p class="feature-desc">
+                Need AI or Maps for a specific search? Click the subtle pill on
+                Google Search, or press <kbd>Alt+Shift+E</kbd> anytime.
+              </p>
+            </div>
+          </div>
+
+          <div class="feature">
+            <span class="dot dot-soft" aria-hidden="true"></span>
+            <div>
+              <h2 class="feature-title">Private &amp; set-it-and-forget-it</h2>
+              <p class="feature-desc">
+                Zero tracking, zero external requests, zero access to Gmail,
+                Docs, or Drive. Pin EcoAI in your toolbar for quick access.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <a
+            class="btn-primary"
+            href="https://www.google.com/search?q=minimalist+digital+habits"
+          >
+            Try a clean search →
+          </a>
+          <button id="open-settings-btn" class="btn-ghost" type="button">
+            Customize settings
+          </button>
+        </div>
+
+        <p class="footnote">
+          This welcome screen only appears once. No sign-ups, no popups, no clutter.
+        </p>
+      </section>
+    </main>
+
+    <script src="welcome.js"></script>
+  </body>
+</html>

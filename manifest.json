@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
   "name": "EcoAI — Low-Impact Google Search",
-  "version": "0.1.0",
-  "description": "Skip unnecessary Google AI Overviews at the request level with classic Web search (udm=14), calm aesthetics, and one-click escape to Full Search.",
+  "version": "0.2.0",
+  "description": "Skip unnecessary Google AI Overviews before they fire with classic Web search (udm=14), smart widget exceptions, and zero tracking.",
   "minimum_chrome_version": "109",
+  "homepage_url": "https://github.com/HassaanAfzal123/EcoAI",
   "permissions": [
     "declarativeNetRequest",
     "storage"
@@ -72,6 +73,19 @@
   ],
   "background": {
     "service_worker": "background.js"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "commands": {
+    "toggle-low-impact": {
+      "suggested_key": {
+        "default": "Alt+Shift+E",
+        "mac": "Alt+Shift+E"
+      },
+      "description": "Toggle Low-Impact Search on or off"
+    }
   },
   "action": {
     "default_title": "EcoAI — Low-Impact Mode Active",
@@ -161,7 +175,7 @@
         "*://*/accounts*"
       ],
       "css": ["styles.css"],
-      "js": ["content.js"],
+      "js": ["shared.js", "content.js"],
       "run_at": "document_start"
     }
   ]

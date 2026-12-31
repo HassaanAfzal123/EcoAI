@@ -1,9 +1,11 @@
 "use strict";
 
-const DEFAULT_SETTINGS = {
-  lowImpactMode: true,
-  hideAiPrompts: true
-};
+const {
+  REPORT_ISSUE_URL,
+  SETTINGS_KEYS,
+  normalizeSettings,
+  inspectGoogleSearchUrl
+} = globalThis.EcoAI;
 
 const brandIcon = document.getElementById("brand-icon");
 const statusBadge = document.getElementById("status-badge");
@@ -11,41 +13,34 @@ const statusMessage = document.getElementById("status-message");
 const restoreTabBtn = document.getElementById("restore-tab-btn");
 const toggleLowImpact = document.getElementById("toggle-low-impact");
 const toggleHidePrompts = document.getElementById("toggle-hide-prompts");
+const quietCount = document.getElementById("quiet-count");
+const openOptionsBtn = document.getElementById("open-options-btn");
+const footerSettingsBtn = document.getElementById("footer-settings-btn");
+const footerReportLink = document.getElementById("footer-report-link");
 
 let activeSearchTab = null;
-
-function inspectGoogleSearchUrl(rawUrl) {
-  if (!rawUrl) return null;
-
-  let url;
-  try {
-    url = new URL(rawUrl);
-  } catch {
-    return null;
-  }
-
-  if (!/^(www\.)?google\.[a-z.]+$/i.test(url.hostname)) return null;
-  if (url.pathname !== "/search") return null;
-
-  const query = (url.searchParams.get("q") || "").trim();
-  if (!query) return null;
-
-  const udm = url.searchParams.get("udm");
-  const tbm = url.searchParams.get("tbm");
-  const bypassed = url.searchParams.get("eco_bypass") === "1";
-  const isSpecializedTab =
-    (udm !== null && udm !== "14") || (tbm !== null && tbm !== "");
-
-  return { url, udm, tbm, bypassed, isSpecializedTab };
-}
 
 function renderState(settings) {
   toggleLowImpact.checked = settings.lowImpactMode;
   toggleHidePrompts.checked = settings.hideAiPrompts;
 
-  const tabInfo = activeSearchTab ? inspectGoogleSearchUrl(activeSearchTab.url) : null;
-  const isTabBypassed =
+  if (settings.showSearchCount) {
+    quietCount.hidden = false;
+    quietCount.textContent =
+      settings.cleanSearchCount === 1
+        ? "1 search kept AI-free on this device"
+        : `${settings.cleanSearchCount.toLocaleString()} searches kept AI-free on this device`;
+  } else {
+    quietCount.hidden = true;
+  }
+
+  const tabInfo = activeSearchTab
+    ? inspectGoogleSearchUrl(activeSearchTab.url, settings)
+    : null;
+  const isManualBypass =
     settings.lowImpactMode && Boolean(tabInfo && tabInfo.bypassed && !tabInfo.isSpecializedTab);
+  const isSmartBypass =
+    settings.lowImpactMode && Boolean(tabInfo && tabInfo.smartBypassed && !tabInfo.isSpecializedTab);
 
   if (!settings.lowImpactMode) {
     document.body.dataset.state = "paused";
@@ -57,12 +52,24 @@ function renderState(settings) {
     return;
   }
 
-  if (isTabBypassed) {
+  if (isSmartBypass) {
+    document.body.dataset.state = "bypassed";
+    brandIcon.src = "icons/leaf-paused.svg";
+    statusBadge.textContent = "Widget";
+    statusMessage.textContent =
+      "Smart Exception — Full Search kept active so this Google widget works cleanly.";
+    restoreTabBtn.textContent = "Use Low-Impact for this tab";
+    restoreTabBtn.hidden = false;
+    return;
+  }
+
+  if (isManualBypass) {
     document.body.dataset.state = "bypassed";
     brandIcon.src = "icons/leaf-paused.svg";
     statusBadge.textContent = "Bypassed";
     statusMessage.textContent =
       "Full Search is active for this tab — AI and Maps are available for this query.";
+    restoreTabBtn.textContent = "Return this tab to Low-Impact";
     restoreTabBtn.hidden = false;
     return;
   }
@@ -76,17 +83,8 @@ function renderState(settings) {
 }
 
 async function readSettings() {
-  const stored = await chrome.storage.local.get(["lowImpactMode", "hideAiPrompts"]);
-  return {
-    lowImpactMode:
-      typeof stored.lowImpactMode === "boolean"
-        ? stored.lowImpactMode
-        : DEFAULT_SETTINGS.lowImpactMode,
-    hideAiPrompts:
-      typeof stored.hideAiPrompts === "boolean"
-        ? stored.hideAiPrompts
-        : DEFAULT_SETTINGS.hideAiPrompts
-  };
+  const stored = await chrome.storage.local.get(SETTINGS_KEYS);
+  return normalizeSettings(stored);
 }
 
 async function refreshActiveTab() {
@@ -98,9 +96,9 @@ async function refreshActiveTab() {
   }
 }
 
-async function syncActiveSearchTab(mode) {
+async function syncActiveSearchTab(mode, settings) {
   if (!activeSearchTab || typeof activeSearchTab.id !== "number") return;
-  const info = inspectGoogleSearchUrl(activeSearchTab.url);
+  const info = inspectGoogleSearchUrl(activeSearchTab.url, settings);
   if (!info || info.isSpecializedTab) return;
 
   const target = new URL(info.url.toString());
@@ -121,7 +119,13 @@ async function syncActiveSearchTab(mode) {
   activeSearchTab = { ...activeSearchTab, url: target.toString() };
 }
 
+function openSettings() {
+  chrome.runtime.openOptionsPage();
+}
+
 async function init() {
+  footerReportLink.href = REPORT_ISSUE_URL;
+
   const [settings] = await Promise.all([readSettings(), refreshActiveTab()]);
   renderState(settings);
 
@@ -132,8 +136,9 @@ async function init() {
     } catch {
       await chrome.storage.local.set({ lowImpactMode: enabled });
     }
-    await syncActiveSearchTab(enabled ? "eco" : "full");
-    renderState(await readSettings());
+    const latest = await readSettings();
+    await syncActiveSearchTab(enabled ? "eco" : "full", latest);
+    renderState(latest);
   });
 
   toggleHidePrompts.addEventListener("change", async () => {
@@ -143,9 +148,13 @@ async function init() {
   });
 
   restoreTabBtn.addEventListener("click", async () => {
-    await syncActiveSearchTab("eco");
-    renderState(await readSettings());
+    const latest = await readSettings();
+    await syncActiveSearchTab("eco", latest);
+    renderState(latest);
   });
+
+  openOptionsBtn.addEventListener("click", openSettings);
+  footerSettingsBtn.addEventListener("click", openSettings);
 }
 
 init();

@@ -1,10 +1,12 @@
 (() => {
   "use strict";
 
-  const DEFAULT_SETTINGS = {
-    lowImpactMode: true,
-    hideAiPrompts: true
-  };
+  const {
+    DEFAULT_SETTINGS,
+    SETTINGS_KEYS,
+    normalizeSettings,
+    inspectGoogleSearchUrl
+  } = globalThis.EcoAI;
 
   const PILL_WRAP_ID = "ecoai-search-pill-wrap";
   const PILL_ID = "ecoai-search-pill";
@@ -24,27 +26,32 @@
   let observer = null;
   let scheduledScan = null;
   let lastUrl = window.location.href;
+  let recordedSearchUrl = null;
 
   function parseSearchContext() {
-    const url = new URL(window.location.href);
-    const isSearchPage = url.pathname === "/search";
-    const query = (url.searchParams.get("q") || "").trim();
-    const udm = url.searchParams.get("udm");
-    const tbm = url.searchParams.get("tbm");
-    const bypassed = url.searchParams.get("eco_bypass") === "1";
-
-    // Only treat standard/Web searches (not Images, Videos, Shopping, News, explicit AI Mode, etc.)
-    const isSpecializedTab =
-      (udm !== null && udm !== "14") || (tbm !== null && tbm !== "");
+    const info = inspectGoogleSearchUrl(window.location.href, settings);
+    if (!info) {
+      return {
+        url: new URL(window.location.href),
+        isSearchPage: false,
+        hasQuery: false,
+        udm: null,
+        tbm: null,
+        bypassed: false,
+        smartBypassed: false,
+        isSpecializedTab: false
+      };
+    }
 
     return {
-      url,
-      isSearchPage,
-      hasQuery: query.length > 0,
-      udm,
-      tbm,
-      bypassed,
-      isSpecializedTab
+      url: info.url,
+      isSearchPage: true,
+      hasQuery: true,
+      udm: info.udm,
+      tbm: info.tbm,
+      bypassed: info.bypassed,
+      smartBypassed: info.smartBypassed,
+      isSpecializedTab: info.isSpecializedTab
     };
   }
 
@@ -52,7 +59,11 @@
     const root = document.documentElement;
     if (!root) return;
 
-    const ecoActive = settings.lowImpactMode && !ctx.bypassed && !ctx.isSpecializedTab;
+    const ecoActive =
+      settings.lowImpactMode &&
+      !ctx.bypassed &&
+      !ctx.smartBypassed &&
+      !ctx.isSpecializedTab;
     const hidePrompts = settings.hideAiPrompts;
 
     if (ecoActive) {
@@ -246,6 +257,7 @@
   function renderPill(ctx) {
     const shouldShow =
       settings.lowImpactMode &&
+      settings.showSearchPill &&
       ctx.isSearchPage &&
       ctx.hasQuery &&
       !ctx.isSpecializedTab;
@@ -257,11 +269,17 @@
 
     if (!document.body) return;
 
-    const state = ctx.bypassed ? "bypassed" : "active";
+    const isAmber = ctx.bypassed || ctx.smartBypassed;
+    const state = isAmber ? "bypassed" : "active";
+    const subMode = ctx.smartBypassed ? "smart" : ctx.bypassed ? "manual" : "eco";
     const theme = detectDarkTheme();
     const existingWrap = document.getElementById(PILL_WRAP_ID);
 
-    if (existingWrap && existingWrap.dataset.state === state) {
+    if (
+      existingWrap &&
+      existingWrap.dataset.state === state &&
+      existingWrap.dataset.submode === subMode
+    ) {
       existingWrap.dataset.theme = theme;
       syncPillAlignment(existingWrap);
       return;
@@ -277,6 +295,7 @@
     const wrap = document.createElement("div");
     wrap.id = PILL_WRAP_ID;
     wrap.dataset.state = state;
+    wrap.dataset.submode = subMode;
     wrap.dataset.placement = target.placement;
     wrap.dataset.theme = theme;
 
@@ -291,35 +310,37 @@
 
     const icon = document.createElement("span");
     icon.className = "ecoai-pill-icon";
-    icon.appendChild(createSvgIcon(state === "bypassed" ? "compass" : "leaf"));
+    icon.appendChild(createSvgIcon(isAmber ? "compass" : "leaf"));
 
     const label = document.createElement("span");
     label.className = "ecoai-pill-label";
-    label.textContent = state === "bypassed" ? "Full Search" : "Low-Impact";
+    label.textContent = isAmber ? "Full Search" : "Low-Impact";
 
     meta.appendChild(icon);
     meta.appendChild(label);
 
-    if (state === "bypassed") {
+    if (isAmber) {
       const sub = document.createElement("span");
       sub.className = "ecoai-pill-sub";
-      sub.textContent = "temporary";
+      sub.textContent = ctx.smartBypassed ? "utility widget" : "temporary";
       meta.appendChild(sub);
     }
 
     const action = document.createElement("button");
     action.type = "button";
     action.className = "ecoai-pill-action";
-    action.title =
-      state === "bypassed"
+    action.title = ctx.smartBypassed
+      ? "Auto-bypassed so Google widgets work. Click to force classic Web results."
+      : ctx.bypassed
         ? "Return to classic Web search without AI Overviews"
         : "Temporarily enable AI Overviews, Maps, Weather, and Calculator for this query";
-    action.textContent =
-      state === "bypassed"
+    action.textContent = ctx.smartBypassed
+      ? "Use Low-Impact"
+      : ctx.bypassed
         ? "Return to Low-Impact"
         : "Need AI or Maps? Full Search";
     action.addEventListener("click", () => {
-      navigateWithSearchMode(state === "bypassed" ? "eco" : "bypass");
+      navigateWithSearchMode(isAmber ? "eco" : "bypass");
     });
 
     pill.appendChild(meta);
@@ -480,6 +501,26 @@
     }
   }
 
+  function maybeRecordCleanSearch(ctx) {
+    if (!settings.lowImpactMode) return;
+    if (!ctx.isSearchPage || !ctx.hasQuery || ctx.isSpecializedTab) return;
+    if (ctx.bypassed || ctx.smartBypassed || ctx.udm !== "14") return;
+    const startParam = ctx.url.searchParams.get("start");
+    if (startParam && Number(startParam) > 0) return;
+
+    const dedupeKey = `${ctx.url.origin}${ctx.url.pathname}?q=${ctx.url.searchParams.get("q")}`;
+    if (recordedSearchUrl === dedupeKey) return;
+    recordedSearchUrl = dedupeKey;
+
+    try {
+      chrome.runtime.sendMessage({ type: "RECORD_CLEAN_SEARCH" }, () => {
+        void chrome.runtime.lastError;
+      });
+    } catch {
+      // Extension context may have been reloaded while the tab stayed open.
+    }
+  }
+
   function runCleanup() {
     const ctx = parseSearchContext();
     applyRootFlags(ctx);
@@ -492,13 +533,20 @@
       clearHiddenMarkers(HIDDEN_PROMPT_ATTR);
     }
 
-    if (settings.lowImpactMode && !ctx.bypassed && !ctx.isSpecializedTab && ctx.isSearchPage) {
+    if (
+      settings.lowImpactMode &&
+      !ctx.bypassed &&
+      !ctx.smartBypassed &&
+      !ctx.isSpecializedTab &&
+      ctx.isSearchPage
+    ) {
       hideAiOverviewBlocks();
     } else {
       clearHiddenMarkers(HIDDEN_AI_ATTR);
     }
 
     renderPill(ctx);
+    maybeRecordCleanSearch(ctx);
   }
 
   function scheduleScan() {
@@ -531,22 +579,12 @@
 
   // Synchronously set initial bypass-aware flag to minimize flash before storage resolves.
   const initialCtx = parseSearchContext();
-  if (initialCtx.bypassed || initialCtx.isSpecializedTab) {
+  if (initialCtx.bypassed || initialCtx.smartBypassed || initialCtx.isSpecializedTab) {
     document.documentElement.removeAttribute("data-eco-ai-active");
   }
 
-  chrome.storage.local.get(["lowImpactMode", "hideAiPrompts"], (stored) => {
-    settings = {
-      lowImpactMode:
-        typeof stored.lowImpactMode === "boolean"
-          ? stored.lowImpactMode
-          : DEFAULT_SETTINGS.lowImpactMode,
-      hideAiPrompts:
-        typeof stored.hideAiPrompts === "boolean"
-          ? stored.hideAiPrompts
-          : DEFAULT_SETTINGS.hideAiPrompts
-    };
-
+  chrome.storage.local.get(SETTINGS_KEYS, (stored) => {
+    settings = normalizeSettings(stored);
     runCleanup();
     startObserver();
   });
@@ -554,19 +592,19 @@
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "local") return;
 
-    let changed = false;
-    if ("lowImpactMode" in changes && typeof changes.lowImpactMode.newValue === "boolean") {
-      settings.lowImpactMode = changes.lowImpactMode.newValue;
-      changed = true;
-    }
-    if ("hideAiPrompts" in changes && typeof changes.hideAiPrompts.newValue === "boolean") {
-      settings.hideAiPrompts = changes.hideAiPrompts.newValue;
-      changed = true;
-    }
+    const relevant = [
+      "lowImpactMode",
+      "hideAiPrompts",
+      "showSearchPill",
+      "smartAutoBypass",
+      "autoBypassKeywords"
+    ];
+    if (!relevant.some((key) => key in changes)) return;
 
-    if (changed) {
+    chrome.storage.local.get(SETTINGS_KEYS, (stored) => {
+      settings = normalizeSettings(stored);
       runCleanup();
-    }
+    });
   });
 
   if (document.readyState === "loading") {

@@ -23,9 +23,23 @@
             <p class="brand-subtitle">Low-impact Google Search</p>
           </div>
         </div>
-        <span id="status-badge" class="status-badge" role="status" aria-live="polite">
-          Active
-        </span>
+        <div class="header-right">
+          <span id="status-badge" class="status-badge" role="status" aria-live="polite">
+            Active
+          </span>
+          <button
+            id="open-options-btn"
+            class="icon-btn"
+            type="button"
+            title="Settings (Smart Exceptions, Pill, Shortcut)"
+            aria-label="Open EcoAI settings"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.39 1.26 1 1.51.31.13.65.2 1 .2H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+            </svg>
+          </button>
+        </div>
       </header>
 
       <section class="status-card" aria-live="polite">
@@ -99,11 +113,19 @@
         </label>
       </section>
 
+      <p id="quiet-count" class="quiet-count" hidden></p>
+
       <footer class="footer">
-        <span class="footer-note">Local only · Zero tracking · Zero bloat</span>
+        <span class="footer-note">Local only · Zero tracking</span>
+        <span class="footer-links">
+          <button id="footer-settings-btn" class="footer-link" type="button">Settings</button>
+          <span aria-hidden="true">·</span>
+          <a id="footer-report-link" class="footer-link" href="https://github.com/HassaanAfzal123/EcoAI/issues/new" target="_blank" rel="noopener noreferrer">Report issue</a>
+        </span>
       </footer>
     </main>
 
+    <script src="shared.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

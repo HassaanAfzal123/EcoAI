@@ -30,7 +30,7 @@ html,
 body {
   margin: 0;
   padding: 0;
-  width: 320px;
+  width: 326px;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
@@ -40,10 +40,10 @@ body {
 }
 
 .shell {
-  padding: 18px 18px 14px;
+  padding: 16px 16px 13px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 13px;
 }
 
 /* Header */
@@ -51,13 +51,14 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .brand-icon {
@@ -89,6 +90,13 @@ body {
   line-height: 1.2;
 }
 
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 .status-badge {
   display: inline-flex;
   align-items: center;
@@ -118,6 +126,32 @@ body[data-state="bypassed"] .status-badge {
   background: var(--amber-tint);
   color: var(--amber-deep);
   border-color: var(--amber-border);
+}
+
+.icon-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.icon-btn:hover {
+  background: #edf1eb;
+  border-color: #dce3d9;
+  color: var(--text);
+}
+
+.icon-btn:focus-visible {
+  outline: 2px solid var(--eco-soft);
+  outline-offset: 1px;
 }
 
 /* Status Card */
@@ -293,21 +327,55 @@ body[data-state="bypassed"] .status-mark {
   outline-offset: 2px;
 }
 
-/* When global mode is paused, soften the main toggle thumb focus color cleanly */
 body[data-state="paused"] #toggle-low-impact:focus-visible + .switch-track {
   outline-color: var(--amber);
+}
+
+/* Optional quiet local counter */
+.quiet-count {
+  margin: 0;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--eco);
+  background: var(--eco-tint);
+  border: 1px solid var(--eco-border);
+  border-radius: 999px;
+  padding: 5px 12px;
 }
 
 /* Footer */
 .footer {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 8px;
   padding-top: 2px;
-}
-
-.footer-note {
   font-size: 11px;
   color: var(--text-subtle);
-  letter-spacing: 0.01em;
+}
+
+.footer-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.footer-link {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 550;
+  color: var(--text-muted);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.footer-link:hover {
+  color: var(--eco);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
